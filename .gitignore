@@ -1,0 +1,14 @@
+# Données brutes et temporaires
+data/raw/tmp/
+data/raw/*.sra
+
+# Résultats volumineux
+results/
+data/fastqc/*.html
+data/fastqc/*.zip
+
+# Fichiers générés par conda/mamba 
+.env/
+*.pyc
+__pycache__/
+
