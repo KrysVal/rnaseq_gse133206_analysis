@@ -1,14 +1,15 @@
 # Données brutes et temporaires
-data/raw/tmp/
-data/raw/*.sra
+data/
+genome/
+*.sra
 
-# Résultats volumineux
+# Résultats générés
 results/
-data/fastqc/*.html
-data/fastqc/*.zip
 
-# Fichiers générés par conda/mamba 
+# Environnements Python
 .env/
 *.pyc
 __pycache__/
 
+# Environnement de développement
+.idea/

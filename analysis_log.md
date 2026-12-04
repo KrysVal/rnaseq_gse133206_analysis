@@ -24,9 +24,10 @@
 - Source : NCBI SRA
 - Fichier récupéré : `data/metadata/sra/sra_metadata.xml`
 - Méthode de récupération : NCBI Entrez E-utilities (`efetch.fcgi`)
-- Protocole de préparation de librairie : NEBNext Ultra Directional RNA Library Prep (selon les informations de protocole consultées).
+- Protocole de préparation de librairie : NEBNext Ultra Directional RNA Library Prep.
+- Méthode de sélection/enrichissement de l'ARN : déplétion de l'ARN ribosomal avec le kit Epicentre Ribo-Zero, selon le protocole décrit dans les métadonnées SRA.
 - Orientation : protocole directionnel.
-- Méthode de sélection/enrichissement de l'ARN : à vérifier dans les métadonnées SRA.
+- La quantification a été réalisée en mode reverse-stranded (`-s 2`).
 
 ## Génome de référence et index
 
@@ -93,18 +94,16 @@
 - Les deux échantillons présentent de bons taux d'alignement unique.
 - L'échantillon tumoral présente un taux d'alignement unique inférieur à l'échantillon normal.
 - Le taux de multi-mapping est également plus élevé dans l'échantillon tumoral.
-- Ces différences seront à garder à l'esprit lors de l'interprétation des résultats de quantification.
+- Ces différences sont à prendre en compte lors de l'interprétation des résultats de quantification.
 
 ## Tri BAM
 
 - Outil : samtools
-- Étape réalisée :
-  - Tri des BAM par coordonnées génomiques (`samtools sort`).
+- Étape réalisée : tri des BAM par coordonnées génomiques (`samtools sort`).
 - Fichiers triés :
   - `results/star/SRR9588748Aligned.sortedByCoord.out.bam`
   - `results/star/SRR9588749Aligned.sortedByCoord.out.bam`
-- Étape à venir :
-  - Indexation BAM (`samtools index`) si nécessaire pour visualisation ou analyses ultérieures.
+- Indexation BAM (`samtools index`) : non réalisée à ce stade ; pourra être ajoutée si nécessaire pour la visualisation ou des analyses ultérieures.
 
 ## Quantification
 
@@ -175,32 +174,168 @@ Les deux matrices sont conservées :
 - `gene_counts_exons.txt` : matrice destinée à l'analyse classique de l'expression génique.
 - `gene_counts_full_gene_bodies.txt` : matrice complémentaire pour l'exploration des régions complètes des gènes.
 
+## Préparation de la matrice de comptage
+
+La matrice destinée à l'analyse de l'expression a été construite à partir des résultats de la quantification exonique.
+
+- Fichier source : `results/featureCounts/gene_counts_exons.txt`
+- Identifiants : `Geneid` (identifiants GENCODE).
+- Colonnes de comptage conservées : Cancer et Normal.
+- Les gènes dont le comptage total est nul dans les deux échantillons ont été retirés.
+
+Fichier produit :
+
+`results/featureCounts/counts_matrix.tsv`
+
+Résultat :
+- 44 143 gènes conservés avec au moins un fragment comptabilisé.
+- 34 798 gènes avec un comptage nul dans les deux échantillons ont été exclus.
+
+## Normalisation et exploration de l'expression
+
+### Normalisation DESeq2
+
+- Environnement : R 4.4.3
+- Package : DESeq2
+- Méthode : facteurs de taille estimés avec `estimateSizeFactorsForMatrix()`.
+- Matrice utilisée : comptages exonique au niveau des gènes.
+
+Facteurs de normalisation obtenus :
+
+| Échantillon | Facteur de taille |
+|---|---:|
+| Cancer | 1,087968 |
+| Normal | 0,919145 |
+
+Sommes des comptages normalisés :
+
+| Échantillon | Somme des comptages normalisés |
+|---|---:|
+| Cancer | 35 193 698 |
+| Normal | 44 074 827 |
+
+Les comptages normalisés ont été calculés en divisant les comptages bruts par les facteurs de taille respectifs.
+
+Fichiers produits :
+- `results/featureCounts/counts_matrix.tsv`
+- `results/plots/normalized_expression.tsv`
+
+### Visualisation exploratoire
+
+Un script R a été créé :
+
+`workflow/R/expression_visualization.R`
+
+Graphiques générés dans `results/plots/` :
+
+- `expression_scatter.png` : comparaison des niveaux d'expression normalisés entre les deux échantillons, après transformation log2.
+- `MA_plot.png` : représentation de la différence d'expression en fonction du niveau moyen d'expression.
+- `top_variable_genes.png` : représentation des 30 gènes présentant les plus grands écarts d'expression observés entre les deux échantillons.
+
+Ces graphiques sont exploratoires. Avec seulement deux échantillons, la dispersion statistique et la variabilité biologique ne peuvent pas être estimées de manière fiable.
+
+## Annotation des gènes
+
+Une table d'annotation a été extraite du fichier GENCODE v50.
+
+- Source : `genome/annotation/gencode.v50.primary_assembly.annotation.gtf`
+- Champs extraits :
+  - `gene_id`
+  - `gene_name`
+  - `gene_type`
+
+Fichier produit :
+
+`results/annotation/gene_annotation.tsv`
+
+Les informations d'annotation ont ensuite été fusionnées avec la matrice d'expression normalisée.
+
+Fichier produit :
+
+`results/annotation/annotated_expression.tsv`
+
+Colonnes principales :
+- `Geneid`
+- `Cancer`
+- `Normal`
+- `Log2_expression_difference`
+- `Average_expression`
+- `Gene_name`
+- `Gene_type`
+
+La différence d'expression correspond ici à la différence entre les valeurs log2 des comptages normalisés avec pseudocomptage de 1. Il ne s'agit pas d'un log2 fold change estimé par une analyse différentielle DESeq2.
+
+## Exploration des gènes les plus différents
+
+Une extraction des 30 gènes codant des protéines présentant les plus grandes différences absolues d'expression a été réalisée.
+
+- Filtre : `Gene_type == "protein_coding"`.
+- Classement : valeur absolue de `Log2_expression_difference`.
+- Fichier produit : `results/annotation/top30_protein_coding.tsv`.
+
+Plusieurs gènes présentent une expression normalisée nettement supérieure dans l'échantillon tumoral, notamment :
+- `CLCA4`
+- `SERPINB3`
+- `DSG3`
+- `CLCA2`
+- `SERPINB4`
+- `KRT14`
+- `MMP13`
+- `VTCN1`
+- `LY6D`
+- `CEACAM5`
+
+Cette liste suggère notamment une différence de signature épithéliale entre les deux échantillons. Cette observation reste une piste exploratoire : elle ne permet pas de conclure à une signature tumorale ou à un sous-type histologique.
+
+Plusieurs gènes présentent un comptage normalisé nul dans l'échantillon normal. Les différences observées doivent donc être interprétées avec prudence, notamment en raison de la transformation log2 avec pseudocomptage.
+
+## Limites de l'analyse
+
+- Un seul échantillon est disponible par condition (cancer et normal).
+- Les différences observées sont descriptives et exploratoires.
+- L'absence de réplicats biologiques ne permet pas d'estimer correctement la dispersion entre échantillons ni de réaliser une analyse statistique robuste de l'expression différentielle.
+- Les différences d'assignation et de multi-mapping entre les deux échantillons peuvent influencer les résultats.
+- Les résultats de quantification sur les corps complets des gènes ne constituent pas une mesure spécifique des transcrits introniques.
+- Les différences d'expression observées ne permettent pas, à elles seules, d'établir une relation causale ou de caractériser précisément le sous-type tumoral.
+
 ## Environnement
 
 - Gestion : Conda / Mamba
 - Environnement : `rnaseq`
 - Python : 3.10
+- R : 4.4.3
+- Package R : DESeq2
 - Outils principaux :
   - FastQC
   - MultiQC
   - STAR
   - samtools
   - Subread / featureCounts
-  - R / DESeq2 (à installer et utiliser pour la suite).
+  - R
+  - DESeq2
 
-## Workflow prévu
+## Workflow réalisé
 
 1. Téléchargement des données (SRA -> FASTQ.gz).
 2. Récupération des métadonnées SRA.
 3. Contrôle qualité (FastQC - MultiQC).
-4. Trimming si nécessaire (Trim Galore!, Cutadapt).
+4. Trimming non appliqué, qualité jugée satisfaisante après QC.
 5. Alignement STAR sur génome humain GRCh38 indexé.
 6. Tri BAM avec samtools.
 7. Quantification avec featureCounts :
    - comptage exonique ;
    - comptage complémentaire sur les corps complets des gènes.
-8. Préparation et annotation de la matrice de comptage.
-9. Normalisation et exploration de l'expression avec R / DESeq2.
-10. Visualisation : PCA, heatmap, MA plot et graphiques d'expression.
+8. Préparation de la matrice de comptage.
+9. Normalisation exploratoire avec les facteurs de taille DESeq2.
+10. Extraction et fusion des annotations GENCODE.
+11. Visualisation exploratoire de l'expression.
+12. Extraction des 30 gènes codant des protéines présentant les plus grands écarts observés.
 
-**Limite de l'étude :** un seul échantillon est disponible par condition (cancer et normal). Une comparaison exploratoire des niveaux d'expression est possible, mais l'absence de réplicats biologiques ne permet pas une analyse statistique robuste de l'expression différentielle.
+## Étapes envisageables
+
+- Vérification du type histologique de l'échantillon tumoral à partir des métadonnées GEO.
+- Exploration des gènes les plus exprimés dans chaque échantillon.
+- Analyse fonctionnelle des gènes présentant les plus grands écarts.
+- PCA et heatmap, en gardant à l'esprit leur intérêt limité avec seulement deux échantillons.
+- Analyse plus spécifique des régions introniques et exoniques si nécessaire.
+- Finalisation du README et documentation du projet.
