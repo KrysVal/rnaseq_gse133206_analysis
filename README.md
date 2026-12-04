@@ -137,6 +137,12 @@ The project directory is currently configured in the pipeline script and may nee
 
 Raw sequencing data, reference genome files, alignment files and intermediate files are excluded from the Git repository to keep it lightweight.
 
+### Biological interpretation
+
+A biological interpretation of the main expression patterns is available here:
+
+- [Biological interpretation](results/interpretation/biological_interpretation.md)
+
 ## Limitations
 
 This project uses one sample per condition. Consequently:

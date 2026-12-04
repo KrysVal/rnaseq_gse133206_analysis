@@ -1,260 +1,260 @@
-# RNA-seq public dataset - Analysis log
+# RNA-seq Public Dataset - Analysis Log
 
 ## Dataset
 
-- Accession : GSE133206
-- Organisme : Homo sapiens
-- Type : RNA-seq paired-end
-- Nombre d'échantillons : 2
-- Source : NCBI GEO
-- Échantillons sélectionnés :
-  - SRR9588748 / GSM3902321 : lung cancer
-  - SRR9588749 / GSM3902322 : normal lung
+- Accession: GSE133206
+- Organism: *Homo sapiens*
+- Data type: Paired-end RNA-seq
+- Number of samples: 2
+- Source: NCBI GEO
+- Selected samples:
+  - SRR9588748 / GSM3902321: lung cancer
+  - SRR9588749 / GSM3902322: normal lung
 
-## Données brutes
+## Raw Data
 
-- Outils de téléchargement : `prefetch` + `fastq-dump`
-- Format : FASTQ.gz
-- Emplacement : `data/raw/`
-- Compression : fichiers FASTQ compressés pour réduire significativement l'espace disque.
-- Données paired-end : deux fichiers FASTQ par échantillon (`_1` et `_2`).
+- Download tools: `prefetch` + `fastq-dump`
+- Format: FASTQ.gz
+- Location: `data/raw/`
+- Compression: FASTQ files were compressed to significantly reduce disk space usage.
+- Paired-end data: two FASTQ files per sample (`_1` and `_2`).
 
-## Métadonnées SRA
+## SRA Metadata
 
-- Source : NCBI SRA
-- Fichier récupéré : `data/metadata/sra/sra_metadata.xml`
-- Méthode de récupération : NCBI Entrez E-utilities (`efetch.fcgi`)
-- Protocole de préparation de librairie : NEBNext Ultra Directional RNA Library Prep.
-- Méthode de sélection/enrichissement de l'ARN : déplétion de l'ARN ribosomal avec le kit Epicentre Ribo-Zero, selon le protocole décrit dans les métadonnées SRA.
-- Orientation : protocole directionnel.
-- La quantification a été réalisée en mode reverse-stranded (`-s 2`).
+- Source: NCBI SRA
+- Retrieved file: `data/metadata/sra/sra_metadata.xml`
+- Retrieval method: NCBI Entrez E-utilities (`efetch.fcgi`)
+- Library preparation protocol: NEBNext Ultra Directional RNA Library Prep.
+- RNA selection/enrichment method: ribosomal RNA depletion using the Epicentre Ribo-Zero kit, according to the protocol described in the SRA metadata.
+- Library orientation: stranded protocol.
+- Quantification was performed in reverse-stranded mode (`-s 2`).
 
-## Génome de référence et index
+## Reference Genome and Index
 
-- Génome : Homo sapiens (GRCh38)
-- Annotation : GENCODE v50, primary assembly
-- Fichier d'annotation : `gencode.v50.primary_assembly.annotation.gtf`
-- Emplacement : `genome/annotation/`
-- Index : STAR pré-construit
-- Source de l'index : dépôt officiel STAR sur GitHub (version GRCh38).
-- Version STAR de l'index : 2.7.4a
-- Utilisation : alignement RNA-seq avec STAR.
-- Justification : contraintes matérielles (16 Go RAM), index non généré localement.
-- Compatibilité des noms de chromosomes : vérifiée entre l'index STAR, les BAM et le fichier GTF.
+- Genome: *Homo sapiens* (GRCh38)
+- Annotation: GENCODE v50, primary assembly
+- Annotation file: `gencode.v50.primary_assembly.annotation.gtf`
+- Location: `genome/annotation/`
+- Index: pre-built STAR index
+- Index source: official STAR GitHub repository (GRCh38 version).
+- STAR index version: 2.7.4a
+- Usage: RNA-seq alignment with STAR.
+- Rationale: hardware constraints (16 GB RAM); the index was not generated locally.
+- Chromosome naming compatibility: checked between the STAR index, BAM files and GTF annotation.
 
-## Contrôle qualité
+## Quality Control
 
 ### FastQC / MultiQC
 
-- Per base sequence quality : OK
-- Per sequence quality scores : OK
-- Per base sequence content : biais sur les 10 premières bases (considéré comme compatible avec les biais observés en RNA-seq).
-- Per sequence GC content : distribution principale avec un léger second pic GC-rich.
-- Adapter content : OK
-- Décision : pas de trimming nécessaire pour l'instant.
+- Per base sequence quality: OK
+- Per sequence quality scores: OK
+- Per base sequence content: bias observed in the first 10 bases (considered compatible with biases commonly observed in RNA-seq data).
+- Per sequence GC content: main distribution with a slight secondary GC-rich peak.
+- Adapter content: OK
+- Decision: no trimming required at this stage.
 
-## Trimming / Nettoyage
+## Trimming / Cleaning
 
-- Outils envisagés : Trim Galore! (qualité Q20), Cutadapt.
-- Statut : non appliqué (qualité jugée satisfaisante après QC).
+- Tools considered: Trim Galore! (Q20 quality threshold), Cutadapt.
+- Status: not applied (quality considered satisfactory after QC).
 
-## Alignement
+## Alignment
 
-- Outil : STAR
-- Mode : alignement RNA-seq paired-end.
-- Lecture des FASTQ.gz : décompression à la volée (`--readFilesCommand zcat`).
-- Sortie STAR : BAM non trié (`Unsorted`).
-- Tri réalisé ensuite avec samtools.
-- Référence : index STAR GRCh38 pré-construit.
+- Tool: STAR
+- Mode: paired-end RNA-seq alignment.
+- FASTQ.gz input handling: on-the-fly decompression (`--readFilesCommand zcat`).
+- STAR output: unsorted BAM (`Unsorted`).
+- Sorting was subsequently performed with samtools.
+- Reference: pre-built GRCh38 STAR index.
 
-### Résultats STAR
+### STAR Results
 
 **SRR9588748 - Lung cancer**
 
-- Nombre de reads en entrée : 80 627 250
-- Longueur moyenne des reads : 300 bp
-- Reads alignés de manière unique : 70 561 109 (87,52 %)
-- Reads alignés sur plusieurs loci : 6 282 486 (7,79 %)
-- Reads non alignés car trop courts : 3 404 530 (4,22 %)
-- Taux de mismatch par base : 0,14 %
-- Reads chimériques : 0
+- Number of input reads: 80,627,250
+- Average read length: 300 bp
+- Uniquely mapped reads: 70,561,109 (87.52%)
+- Reads mapped to multiple loci: 6,282,486 (7.79%)
+- Reads unmapped due to being too short: 3,404,530 (4.22%)
+- Mismatch rate per base: 0.14%
+- Chimeric reads: 0
 
 **SRR9588749 - Normal lung**
 
-- Nombre de reads en entrée : 69 155 788
-- Longueur moyenne des reads : 300 bp
-- Reads alignés de manière unique : 63 029 942 (91,14 %)
-- Reads alignés sur plusieurs loci : 2 175 220 (3,15 %)
-- Reads non alignés car trop courts : 3 833 641 (5,54 %)
-- Taux de mismatch par base : 0,15 %
-- Reads chimériques : 0
+- Number of input reads: 69,155,788
+- Average read length: 300 bp
+- Uniquely mapped reads: 63,029,942 (91.14%)
+- Reads mapped to multiple loci: 2,175,220 (3.15%)
+- Reads unmapped due to being too short: 3,833,641 (5.54%)
+- Mismatch rate per base: 0.15%
+- Chimeric reads: 0
 
-### Interprétation
+### Interpretation
 
-- Les deux échantillons présentent de bons taux d'alignement unique.
-- L'échantillon tumoral présente un taux d'alignement unique inférieur à l'échantillon normal.
-- Le taux de multi-mapping est également plus élevé dans l'échantillon tumoral.
-- Ces différences sont à prendre en compte lors de l'interprétation des résultats de quantification.
+- Both samples show good unique mapping rates.
+- The tumor sample has a lower unique mapping rate than the normal sample.
+- The multi-mapping rate is also higher in the tumor sample.
+- These differences should be taken into account when interpreting the quantification results.
 
-## Tri BAM
+## BAM Sorting
 
-- Outil : samtools
-- Étape réalisée : tri des BAM par coordonnées génomiques (`samtools sort`).
-- Fichiers triés :
+- Tool: samtools
+- Step performed: coordinate sorting of BAM files (`samtools sort`).
+- Sorted files:
   - `results/star/SRR9588748Aligned.sortedByCoord.out.bam`
   - `results/star/SRR9588749Aligned.sortedByCoord.out.bam`
-- Indexation BAM (`samtools index`) : non réalisée à ce stade ; pourra être ajoutée si nécessaire pour la visualisation ou des analyses ultérieures.
+- BAM indexing (`samtools index`): not performed at this stage; it can be added if required for visualization or further analyses.
 
 ## Quantification
 
-- Outil : featureCounts
-- Version : 2.1.1
-- Annotation : GENCODE v50 primary assembly.
-- Mode : paired-end (`-p --countReadPairs`).
-- Orientation : reverse-stranded (`-s 2`).
-- Identifiant utilisé pour regrouper les comptages : `gene_id`.
-- Deux stratégies de quantification ont été réalisées.
+- Tool: featureCounts
+- Version: 2.1.1
+- Annotation: GENCODE v50 primary assembly.
+- Mode: paired-end (`-p --countReadPairs`).
+- Strandedness: reverse-stranded (`-s 2`).
+- Grouping identifier: `gene_id`.
+- Two quantification strategies were performed.
 
-### 1. Quantification au niveau des exons
+### 1. Exon-Level Quantification
 
-Paramètres principaux :
+Main parameters:
 
-- `-t exon` : comptage des fragments associés aux exons.
-- `-g gene_id` : regroupement des exons par identifiant de gène.
-- Les fragments multi-mappés et les fragments ambigus ne sont pas comptabilisés.
+- `-t exon`: counts fragments associated with exons.
+- `-g gene_id`: groups exons by gene identifier.
+- Multi-mapping and ambiguous fragments are not counted.
 
-Fichier de sortie :
+Output file:
 
 `results/featureCounts/gene_counts_exons.txt`
 
-Résumé des résultats :
+Summary of results:
 
-| Statut | Cancer (SRR9588748) | Normal (SRR9588749) |
+| Status | Cancer (SRR9588748) | Normal (SRR9588749) |
 |---|---:|---:|
-| Assigned | 38 289 603 (39,0 %) | 40 511 158 (57,9 %) |
-| Unassigned_MultiMapping | 27 588 198 (28,1 %) | 6 993 375 (10,0 %) |
-| Unassigned_NoFeatures | 28 604 933 (29,2 %) | 16 637 330 (23,8 %) |
-| Unassigned_Ambiguity | 3 666 573 (3,7 %) | 5 881 454 (8,4 %) |
+| Assigned | 38,289,603 (39.0%) | 40,511,158 (57.9%) |
+| Unassigned_MultiMapping | 27,588,198 (28.1%) | 6,993,375 (10.0%) |
+| Unassigned_NoFeatures | 28,604,933 (29.2%) | 16,637,330 (23.8%) |
+| Unassigned_Ambiguity | 3,666,573 (3.7%) | 5,881,454 (8.4%) |
 
-Les autres catégories d'exclusion sont nulles dans les deux échantillons.
+The other exclusion categories were zero in both samples.
 
-### 2. Quantification au niveau des corps complets des gènes
+### 2. Full Gene-Body Quantification
 
-Paramètres principaux :
+Main parameters:
 
-- `-t gene` : comptage des fragments associés aux régions annotées comme gènes dans le GTF.
-- `-g gene_id` : regroupement par identifiant de gène.
-- Les régions introniques comprises dans les annotations de gènes peuvent ainsi être prises en compte.
-- Les fragments multi-mappés et les fragments ambigus ne sont pas comptabilisés.
+- `-t gene`: counts fragments associated with regions annotated as genes in the GTF file.
+- `-g gene_id`: groups regions by gene identifier.
+- Intronic regions included within gene annotations can therefore be taken into account.
+- Multi-mapping and ambiguous fragments are not counted.
 
-Fichier de sortie :
+Output file:
 
 `results/featureCounts/gene_counts_full_gene_bodies.txt`
 
-Résumé des résultats :
+Summary of results:
 
-| Statut | Cancer (SRR9588748) | Normal (SRR9588749) |
+| Status | Cancer (SRR9588748) | Normal (SRR9588749) |
 |---|---:|---:|
-| Assigned | 59 030 534 (60,2 %) | 48 309 835 (69,0 %) |
-| Unassigned_MultiMapping | 27 588 198 (28,1 %) | 6 993 375 (10,0 %) |
-| Unassigned_NoFeatures | 3 739 989 (3,8 %) | 5 265 305 (7,5 %) |
-| Unassigned_Ambiguity | 7 790 586 (7,9 %) | 9 454 802 (13,5 %) |
+| Assigned | 59,030,534 (60.2%) | 48,309,835 (69.0%) |
+| Unassigned_MultiMapping | 27,588,198 (28.1%) | 6,993,375 (10.0%) |
+| Unassigned_NoFeatures | 3,739,989 (3.8%) | 5,265,305 (7.5%) |
+| Unassigned_Ambiguity | 7,790,586 (7.9%) | 9,454,802 (13.5%) |
 
-Les autres catégories d'exclusion sont nulles dans les deux échantillons.
+The other exclusion categories were zero in both samples.
 
-### Comparaison et interprétation
+### Comparison and Interpretation
 
-- Le comptage sur les corps complets des gènes augmente le taux d'assignation par rapport au comptage exonique.
-- Cette augmentation est particulièrement marquée dans l'échantillon tumoral.
-- Une partie des fragments non assignés aux exons se situe donc dans des régions couvertes par les annotations de gènes.
-- Ces fragments peuvent notamment provenir de régions introniques, de transcrits non codants ou d'ARN pré-messagers non épissés.
-- Cette comparaison ne permet toutefois pas, à elle seule, de déterminer précisément l'origine des fragments intragéniques.
+- Full gene-body counting increases the assignment rate compared with exon-level counting.
+- This increase is particularly marked in the tumor sample.
+- Some fragments not assigned to exons therefore fall within regions covered by gene annotations.
+- These fragments may originate from intronic regions, non-coding transcripts or unspliced pre-mRNA.
+- However, this comparison alone cannot precisely determine the origin of intragenic fragments.
 
-Les deux matrices sont conservées :
-- `gene_counts_exons.txt` : matrice destinée à l'analyse classique de l'expression génique.
-- `gene_counts_full_gene_bodies.txt` : matrice complémentaire pour l'exploration des régions complètes des gènes.
+Both matrices were retained:
+- `gene_counts_exons.txt`: matrix intended for conventional gene expression analysis.
+- `gene_counts_full_gene_bodies.txt`: complementary matrix for exploring full gene regions.
 
-## Préparation de la matrice de comptage
+## Count Matrix Preparation
 
-La matrice destinée à l'analyse de l'expression a été construite à partir des résultats de la quantification exonique.
+The matrix intended for expression analysis was constructed from the exon-level quantification results.
 
-- Fichier source : `results/featureCounts/gene_counts_exons.txt`
-- Identifiants : `Geneid` (identifiants GENCODE).
-- Colonnes de comptage conservées : Cancer et Normal.
-- Les gènes dont le comptage total est nul dans les deux échantillons ont été retirés.
+- Source file: `results/featureCounts/gene_counts_exons.txt`
+- Identifiers: `Geneid` (GENCODE identifiers).
+- Retained count columns: Cancer and Normal.
+- Genes with a total count of zero across both samples were removed.
 
-Fichier produit :
+Output file:
 
 `results/featureCounts/counts_matrix.tsv`
 
-Résultat :
-- 44 143 gènes conservés avec au moins un fragment comptabilisé.
-- 34 798 gènes avec un comptage nul dans les deux échantillons ont été exclus.
+Results:
+- 44,143 genes retained with at least one counted fragment.
+- 34,798 genes with zero counts in both samples were excluded.
 
-## Normalisation et exploration de l'expression
+## Expression Normalization and Exploration
 
-### Normalisation DESeq2
+### DESeq2 Normalization
 
-- Environnement : R 4.4.3
-- Package : DESeq2
-- Méthode : facteurs de taille estimés avec `estimateSizeFactorsForMatrix()`.
-- Matrice utilisée : comptages exonique au niveau des gènes.
+- Environment: R 4.4.3
+- Package: DESeq2
+- Method: size factors estimated using `estimateSizeFactorsForMatrix()`.
+- Matrix used: exon-level gene counts.
 
-Facteurs de normalisation obtenus :
+Normalization factors obtained:
 
-| Échantillon | Facteur de taille |
+| Sample | Size factor |
 |---|---:|
-| Cancer | 1,087968 |
-| Normal | 0,919145 |
+| Cancer | 1.087968 |
+| Normal | 0.919145 |
 
-Sommes des comptages normalisés :
+Sums of normalized counts:
 
-| Échantillon | Somme des comptages normalisés |
+| Sample | Sum of normalized counts |
 |---|---:|
-| Cancer | 35 193 698 |
-| Normal | 44 074 827 |
+| Cancer | 35,193,698 |
+| Normal | 44,074,827 |
 
-Les comptages normalisés ont été calculés en divisant les comptages bruts par les facteurs de taille respectifs.
+Normalized counts were calculated by dividing raw counts by the corresponding size factors.
 
-Fichiers produits :
+Output files:
 - `results/featureCounts/counts_matrix.tsv`
 - `results/plots/normalized_expression.tsv`
 
-### Visualisation exploratoire
+### Exploratory Visualization
 
-Un script R a été créé :
+An R script was created:
 
 `workflow/R/expression_visualization.R`
 
-Graphiques générés dans `results/plots/` :
+Plots generated in `results/plots/`:
 
-- `expression_scatter.png` : comparaison des niveaux d'expression normalisés entre les deux échantillons, après transformation log2.
-- `MA_plot.png` : représentation de la différence d'expression en fonction du niveau moyen d'expression.
-- `top_variable_genes.png` : représentation des 30 gènes présentant les plus grands écarts d'expression observés entre les deux échantillons.
+- `expression_scatter.png`: comparison of normalized expression levels between the two samples after log2 transformation.
+- `MA_plot.png`: representation of expression differences as a function of mean expression.
+- `top_variable_genes.png`: visualization of the 30 genes showing the largest observed expression differences between the two samples.
 
-Ces graphiques sont exploratoires. Avec seulement deux échantillons, la dispersion statistique et la variabilité biologique ne peuvent pas être estimées de manière fiable.
+These plots are exploratory. With only two samples, statistical dispersion and biological variability cannot be reliably estimated.
 
-## Annotation des gènes
+## Gene Annotation
 
-Une table d'annotation a été extraite du fichier GENCODE v50.
+An annotation table was extracted from the GENCODE v50 file.
 
-- Source : `genome/annotation/gencode.v50.primary_assembly.annotation.gtf`
-- Champs extraits :
+- Source: `genome/annotation/gencode.v50.primary_assembly.annotation.gtf`
+- Extracted fields:
   - `gene_id`
   - `gene_name`
   - `gene_type`
 
-Fichier produit :
+Output file:
 
 `results/annotation/gene_annotation.tsv`
 
-Les informations d'annotation ont ensuite été fusionnées avec la matrice d'expression normalisée.
+The annotation information was subsequently merged with the normalized expression matrix.
 
-Fichier produit :
+Output file:
 
 `results/annotation/annotated_expression.tsv`
 
-Colonnes principales :
+Main columns:
 - `Geneid`
 - `Cancer`
 - `Normal`
@@ -263,17 +263,17 @@ Colonnes principales :
 - `Gene_name`
 - `Gene_type`
 
-La différence d'expression correspond ici à la différence entre les valeurs log2 des comptages normalisés avec pseudocomptage de 1. Il ne s'agit pas d'un log2 fold change estimé par une analyse différentielle DESeq2.
+The expression difference corresponds to the difference between log2-transformed normalized counts with a pseudocount of 1. It is not a log2 fold change estimated through DESeq2 differential expression analysis.
 
-## Exploration des gènes les plus différents
+## Exploration of the Most Differentially Expressed Genes
 
-Une extraction des 30 gènes codant des protéines présentant les plus grandes différences absolues d'expression a été réalisée.
+The 30 protein-coding genes showing the largest absolute expression differences were extracted.
 
-- Filtre : `Gene_type == "protein_coding"`.
-- Classement : valeur absolue de `Log2_expression_difference`.
-- Fichier produit : `results/annotation/top30_protein_coding.tsv`.
+- Filter: `Gene_type == "protein_coding"`.
+- Ranking: absolute value of `Log2_expression_difference`.
+- Output file: `results/annotation/top30_protein_coding.tsv`.
 
-Plusieurs gènes présentent une expression normalisée nettement supérieure dans l'échantillon tumoral, notamment :
+Several genes show substantially higher normalized expression in the tumor sample, including:
 - `CLCA4`
 - `SERPINB3`
 - `DSG3`
@@ -285,27 +285,44 @@ Plusieurs gènes présentent une expression normalisée nettement supérieure da
 - `LY6D`
 - `CEACAM5`
 
-Cette liste suggère notamment une différence de signature épithéliale entre les deux échantillons. Cette observation reste une piste exploratoire : elle ne permet pas de conclure à une signature tumorale ou à un sous-type histologique.
+This list suggests a difference in epithelial expression signatures between the two samples. This observation remains exploratory and does not allow conclusions to be drawn about a tumor-specific signature or histological subtype.
 
-Plusieurs gènes présentent un comptage normalisé nul dans l'échantillon normal. Les différences observées doivent donc être interprétées avec prudence, notamment en raison de la transformation log2 avec pseudocomptage.
+Several genes have zero normalized counts in the normal sample. The observed differences should therefore be interpreted with caution, particularly because of the log2 transformation with a pseudocount.
 
-## Limites de l'analyse
+## Biological Interpretation
 
-- Un seul échantillon est disponible par condition (cancer et normal).
-- Les différences observées sont descriptives et exploratoires.
-- L'absence de réplicats biologiques ne permet pas d'estimer correctement la dispersion entre échantillons ni de réaliser une analyse statistique robuste de l'expression différentielle.
-- Les différences d'assignation et de multi-mapping entre les deux échantillons peuvent influencer les résultats.
-- Les résultats de quantification sur les corps complets des gènes ne constituent pas une mesure spécifique des transcrits introniques.
-- Les différences d'expression observées ne permettent pas, à elles seules, d'établir une relation causale ou de caractériser précisément le sous-type tumoral.
+An exploratory biological interpretation of the main expression differences observed between the tumor and normal samples was performed based on the 30 protein-coding genes showing the largest absolute expression differences.
 
-## Environnement
+This interpretation examines, in particular:
+- Markers associated with epithelial differentiation and structure.
+- Members of the SERPINB family.
+- Other genes associated with epithelial tissues.
+- Potential indicators of extracellular matrix remodeling.
+- Expression differences in mitochondrial genes.
 
-- Gestion : Conda / Mamba
-- Environnement : `rnaseq`
-- Python : 3.10
-- R : 4.4.3
-- Package R : DESeq2
-- Outils principaux :
+The observations are discussed in the context of the study and the scientific literature, while taking into account the limitations associated with the small number of samples.
+
+The detailed report, including biological observations, interpretation caveats and bibliographic references, is available here:
+
+[Biological interpretation](results/interpretation/biological_interpretation.md)
+
+## Limitations of the Analysis
+
+- Only one sample is available per condition (cancer and normal).
+- The observed differences are descriptive and exploratory.
+- The absence of biological replicates prevents reliable estimation of between-sample dispersion and robust statistical differential expression analysis.
+- Differences in assignment and multi-mapping rates between the two samples may influence the results.
+- Full gene-body quantification does not provide a specific measurement of intronic transcripts.
+- The observed expression differences alone cannot establish causal relationships or precisely characterize the tumor subtype.
+
+## Environment
+
+- Environment management: Conda / Mamba
+- Environment name: `rnaseq`
+- Python: 3.10
+- R: 4.4.3
+- R package: DESeq2
+- Main tools:
   - FastQC
   - MultiQC
   - STAR
@@ -314,28 +331,31 @@ Plusieurs gènes présentent un comptage normalisé nul dans l'échantillon norm
   - R
   - DESeq2
 
-## Workflow réalisé
+## Completed Workflow
 
-1. Téléchargement des données (SRA -> FASTQ.gz).
-2. Récupération des métadonnées SRA.
-3. Contrôle qualité (FastQC - MultiQC).
-4. Trimming non appliqué, qualité jugée satisfaisante après QC.
-5. Alignement STAR sur génome humain GRCh38 indexé.
-6. Tri BAM avec samtools.
-7. Quantification avec featureCounts :
-   - comptage exonique ;
-   - comptage complémentaire sur les corps complets des gènes.
-8. Préparation de la matrice de comptage.
-9. Normalisation exploratoire avec les facteurs de taille DESeq2.
-10. Extraction et fusion des annotations GENCODE.
-11. Visualisation exploratoire de l'expression.
-12. Extraction des 30 gènes codant des protéines présentant les plus grands écarts observés.
+1. Data download (SRA -> FASTQ.gz).
+2. Retrieval of SRA metadata.
+3. Quality control (FastQC - MultiQC).
+4. Trimming not applied; quality considered satisfactory after QC.
+5. STAR alignment against the indexed human GRCh38 genome.
+6. BAM sorting with samtools.
+7. Quantification with featureCounts:
+   - exon-level counting;
+   - complementary full gene-body counting.
+8. Count matrix preparation.
+9. Exploratory normalization using DESeq2 size factors.
+10. Extraction and merging of GENCODE annotations.
+11. Exploratory expression visualization.
+12. Extraction of the 30 protein-coding genes showing the largest observed expression differences.
+13. Exploratory biological interpretation of the main expression differences, supported by scientific literature.
 
-## Étapes envisageables
+## Future Perspectives
 
-- Vérification du type histologique de l'échantillon tumoral à partir des métadonnées GEO.
-- Exploration des gènes les plus exprimés dans chaque échantillon.
-- Analyse fonctionnelle des gènes présentant les plus grands écarts.
-- PCA et heatmap, en gardant à l'esprit leur intérêt limité avec seulement deux échantillons.
-- Analyse plus spécifique des régions introniques et exoniques si nécessaire.
-- Finalisation du README et documentation du projet.
+Several complementary analyses could further extend this project:
+
+- Exploration of the most highly expressed genes in each sample.
+- Functional analysis of genes showing the largest expression differences (Gene Ontology, pathway enrichment).
+- PCA and heatmap generation, for exploratory purposes only, keeping in mind their limited value with only two samples.
+- More specific analysis of intronic and exonic regions, if needed.
+
+These perspectives are not part of the analyses currently performed. They may be considered as potential extensions of the project.
