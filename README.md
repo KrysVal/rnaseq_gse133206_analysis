@@ -53,7 +53,8 @@ The analysis is organized into the following steps:
 The completed analysis produced the following results:
 
 - **44,143 genes** in the final annotated expression table.
-- **17,682 protein-coding genes** identified in the annotation.
+- **20,131 protein-coding genes** in the annotated expression table.
+- **17,682 protein-coding genes** with non-zero expression in at least one sample.
 - Size factors estimated using DESeq2:
   - Cancer: **1.087968**
   - Normal: **0.919145**
@@ -116,10 +117,13 @@ rnaseq-public/
 │   ├── rnaseq_pipeline.sh
 │   └── R/
 │       └── expression_visualization.R
+├── Snakefile                  (snakemake branch)
+├── config/
+│   └── config.yaml            (snakemake branch)
+├── envs/
+│   ├── bioinformatics.yaml    (snakemake branch)
+│   └── r_analysis.yaml        (snakemake branch)
 ├── results/
-│   ├── multiqc/
-│   ├── plots/
-│   └── annotation/
 ├── analysis_log.md
 ├── .gitignore
 └── README.md
@@ -136,6 +140,54 @@ bash workflow/rnaseq_pipeline.sh
 The project directory is currently configured in the pipeline script and may need to be adapted to the local environment.
 
 Raw sequencing data, reference genome files, alignment files and intermediate files are excluded from the Git repository to keep it lightweight.
+
+### Running the pipeline with Snakemake
+
+A second implementation of the RNA-seq workflow is available in the dedicated `snakemake` branch.
+
+Unlike the original Bash pipeline, this version uses Snakemake to manage workflow dependencies, execution order and software environments.
+
+**1. Switch to the Snakemake branch**
+
+```bash
+git fetch origin
+git switch snakemake
+```
+
+**2. Install Snakemake**
+
+Snakemake 9.27.2 is used for this workflow. It can be installed in a dedicated Conda environment:
+
+```bash
+conda create -n snakemake -c conda-forge -c bioconda snakemake=9.27.2
+conda activate snakemake
+```
+
+**3. Create the rule-specific environments**
+
+From the project root directory:
+
+```bash
+snakemake --use-conda --cores 4 --conda-create-envs-only
+```
+
+**4. Run the workflow**
+
+```bash
+snakemake --use-conda --cores 4
+```
+
+**5. Perform a dry run**
+
+To inspect the execution plan without running any jobs:
+
+```bash
+snakemake -n --use-conda --cores 4
+```
+
+Software dependencies for individual rules are defined in the `envs/` directory, while workflow parameters are stored in `config/config.yaml`.
+
+The Snakemake implementation is maintained separately from the original Bash pipeline in the `snakemake` branch.
 
 ### Biological interpretation
 
