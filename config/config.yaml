@@ -1,0 +1,54 @@
+# ==========================================
+# RNA-seq pipeline configuration
+# ==========================================
+
+project:
+  name: rnaseq-public
+
+# ------------------------------------------
+# Samples
+# ------------------------------------------
+
+samples:
+  Cancer: SRR9588748
+  Normal: SRR9588749
+
+# ------------------------------------------
+# Computational resources
+# ------------------------------------------
+
+threads: 4
+
+# ------------------------------------------
+# Reference genome
+# ------------------------------------------
+
+genome:
+  assembly: GRCh38
+  star_index: genome/star_index/star_genome
+  star_index_url: https://github.com/alexdobin/STAR/releases/download/2.7.10a/STAR_genome_GRCh38.tar.gz
+
+# ------------------------------------------
+# Gene annotation
+# ------------------------------------------
+
+annotation:
+  gtf: genome/annotation/gencode.v50.primary_assembly.annotation.gtf
+  gtf_url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.primary_assembly.annotation.gtf.gz
+
+# ------------------------------------------
+# Read counting
+# ------------------------------------------
+
+featurecounts:
+  strand: 2
+  feature_exons: exon
+  feature_genes: gene
+  attribute: gene_id
+
+# ------------------------------------------
+# SRA
+# ------------------------------------------
+
+sra:
+  metadata: data/metadata/sra/sra_metadata.xml

@@ -1,0 +1,9 @@
+name: rnaseq-r-analysis
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.4.3
+  - bioconductor-deseq2
+  - r-ggplot2
+  - r-pheatmap

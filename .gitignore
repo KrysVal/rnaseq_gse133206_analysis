@@ -13,3 +13,4 @@ __pycache__/
 
 # Environnement de développement
 .idea/
+.snakemake/

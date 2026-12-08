@@ -1,0 +1,14 @@
+name: rnaseq-bioinformatics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - sra-tools
+  - fastqc=0.12.1
+  - multiqc=1.33
+  - star=2.7.10a
+  - samtools=1.22.1
+  - subread=2.1.1
+  - gawk
+  - wget
